@@ -6,7 +6,53 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Baccarat Pro Tool</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com">
+        function calcFilteredSignal(history, opts = {}) {
+  const windowSize = opts.windowSize ?? 10;
+  const minSamples = opts.minSamples ?? 3;
+  const minGap = opts.minGap ?? 2;
+
+  const pb = history.filter((x) => x === 'B' || x === 'P');
+  if (pb.length < minSamples) {
+    return {
+      action: 'WAIT',
+      label: 'CHỜ',
+      note: `Cần ≥ ${minSamples} ván P/B`
+    };
+  }
+
+  const slice = pb.slice(-windowSize);
+  let b = 0;
+  let p = 0;
+  for (const v of slice) {
+    if (v === 'B') b++;
+    else p++;
+  }
+
+  const diff = b - p;
+  if (Math.abs(diff) < minGap) {
+    return {
+      action: 'WAIT',
+      label: 'ĐỨNG NGOÀI',
+      note: `Nhiễu (Δ = ${diff})`
+    };
+  }
+
+  // Bỏ bẻ cầu mặc định; giữ lọc độ lệch rõ
+  if (diff > 0) {
+    return {
+      action: 'P',
+      label: 'P (LỌC)',
+      note: `B lệch +${diff} trong ${slice.length} ván`
+    };
+  }
+  return {
+    action: 'B',
+    label: 'B (LỌC)',
+    note: `P lệch +${Math.abs(diff)} trong ${slice.length} ván`
+  };
+}
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
